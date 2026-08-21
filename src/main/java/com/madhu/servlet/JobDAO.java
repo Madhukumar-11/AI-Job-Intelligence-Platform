@@ -46,10 +46,9 @@ public class JobDAO {
     }
 
     public Job getJobById(int id) {
-
         Job job = null;
-
-        String sql = "SELECT id, title, company, location, skills, description, experience, salary, apply_url FROM jobs WHERE id = ?";
+        String sql = "SELECT id, title, company, location, skills, description," +
+                " experience, salary, apply_url FROM jobs WHERE id = ?";
 
         try {
             Connection connection = getConnection();
@@ -134,5 +133,82 @@ public class JobDAO {
         }
         return jobs;
     }
+    public boolean addJob(Job job) {
+        String sql = "INSERT INTO jobs "+
+                "(title,company,location,skills,description,experience,salary,apply_url)"+
+                "VALUES (?,?,?,?,?,?,?,?)";
 
+        try{
+            Connection connection = getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql);
+
+            statement.setString(1,job.getTitle());
+            statement.setString(2,job.getCompany());
+            statement.setString(3,job.getLocation());
+            statement.setString(4,job.getSkills());
+            statement.setString(5,job.getDescription());
+            statement.setString(6,job.getExperience());
+            statement.setString(7,job.getSalary());
+            statement.setString(8,job.getApply_url());
+
+            int rowseffected = statement.executeUpdate();
+
+            statement.close();
+            connection.close();
+
+            return rowseffected > 0;
+        }catch(Exception e){
+            e.printStackTrace();
+            return false;
+        }
+    }
+    public boolean updateJob(Job job) throws SQLException{
+        String sql = "UPDATE jobs SET "+
+                "title = ?,"+
+                "company = ?,"+
+                "location = ?,"+
+                "skills = ?,"+
+                "description = ?,"+
+                "experience = ?,"+
+                "salary = ?,"+
+                "apply_url = ?"+
+                "WHERE id = ?";
+
+        try{
+            Connection connection = getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setString(1,job.getTitle());
+            statement.setString(2,job.getCompany());
+            statement.setString(3,job.getLocation());
+            statement.setString(4,job.getSkills());
+            statement.setString(5,job.getDescription());
+            statement.setString(6,job.getExperience());
+            statement.setString(7,job.getSalary());
+            statement.setString(8,job.getApply_url());
+            statement.setInt(9,job.getId());
+
+            int rowsupdated = statement.executeUpdate();
+            statement.close();
+            connection.close();
+            return rowsupdated > 0;
+        }catch(Exception e){
+            e.printStackTrace();
+            return false;
+        }
+    }
+    public boolean deleteJob(int id) throws SQLException {
+        String sql = "DELETE FROM jobs WHERE id = ?";
+        try {
+            Connection connection = getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setInt(1, id);
+            int rowsaffected = statement.executeUpdate();
+            statement.close();
+            connection.close();
+            return rowsaffected > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

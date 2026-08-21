@@ -12,7 +12,17 @@ public class Job {
         private String applyUrl;
 
         public Job(int id,String title,String company,String location,String skills,String description,String experience, String salary, String applyUrl){
-            this.id = id;
+            this.id=id;
+            this.title = title;
+            this.company = company;
+            this.location = location;
+            this.skills = skills;
+            this.description = description;
+            this.experience = experience;
+            this.salary = salary;
+            this.applyUrl = applyUrl;
+        }
+        public Job(String title,String company,String location,String skills,String description,String experience, String salary, String applyUrl){
             this.title = title;
             this.company = company;
             this.location = location;
