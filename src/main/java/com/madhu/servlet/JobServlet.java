@@ -1,6 +1,7 @@
 package com.madhu.servlet;
-import com.madhu.model.Job;
 
+import com.madhu.Service.JobService;
+import com.madhu.model.Job;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,11 +17,69 @@ import static java.lang.System.out;
 public class JobServlet extends HelloServlet{
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String action = request.getParameter("action");
+        String idParam = request.getParameter("id");
+
+        // 2. Handle edit request BEFORE HTML
+        if ("edit".equals(action) && idParam != null) {
+
+            int id = Integer.parseInt(idParam);
+
+            JobService jobService = new JobService();
+
+            Job job = jobService.getJob(id);
+            PrintWriter out = response.getWriter();
+
+            if (job != null) {
+                out.println("<html>");
+                out.println("<head><title>Edit Job</title></head>");
+                out.println("<body>");
+                out.println("<h1>Edit Job</h1>");
+                out.println("<form method='post' action='" +
+                        request.getContextPath() + "/jobs'>");
+                out.println("<input type='hidden' name='action' value='update'>");
+                out.println("<input type='hidden' name='id' value='" +
+                        job.getId() + "'>");
+                out.println("<label>Title:</label>");
+                out.println("<input type='text' name='title' value='" +
+                        job.getTitle() + "'><br><br>");
+                out.println("<label>Company:</label>");
+                out.println("<input type='text' name='company' value='" +
+                        job.getCompany() + "'><br><br>");
+                out.println("<label>Location:</label>");
+                out.println("<input type='text' name='location' value='" +
+                        job.getLocation() + "'><br><br>");
+                out.println("<label>Skills:</label>");
+                out.println("<input type='text' name='skills' value='" +
+                        job.getSkills() + "'><br><br>");
+                out.println("<label>Description:</label>");
+                out.println("<textarea name='description'>" +
+                        job.getDescription() +
+                        "</textarea><br><br>");
+                out.println("<label>Experience:</label>");
+                out.println("<input type='text' name='experience' value='" +
+                        job.getExperience() + "'><br><br>");
+                out.println("<label>Salary:</label>");
+                out.println("<input type='text' name='salary' value='" +
+                        job.getSalary() + "'><br><br>");
+                out.println("<label>Apply URL:</label>");
+                out.println("<input type='text' name='applyUrl' value='" +
+                        job.getApply_url() + "'><br><br>");
+                out.println("<button type='submit'>Update Job</button>");
+                out.println("</form>");
+                out.println("</body>");
+                out.println("</html>");
+            } else {
+                out.println("<h2>Job not found</h2>");
+            }
+
+            return;
+        }
         String search = request.getParameter("search");
         out.println("Search keyword: " + search);
-        JobDAO jobDAO = new JobDAO();
+        JobService jobService = new JobService();
         if(search != null && !search.trim().isEmpty()){
-            List<Job> jobs = jobDAO.searchJobs(search);
+            List<Job> jobs = jobService.searchJobs(search);
             PrintWriter out = response.getWriter();
             out.println("<html>");
             out.println("<head>");
@@ -53,7 +112,7 @@ public class JobServlet extends HelloServlet{
         List<Job> jobs = null;
         String contextPath = request.getContextPath();
         try {
-            jobs = jobDAO.getAllJobs();
+            jobs = jobService.getAllJobs();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -80,4 +139,89 @@ public class JobServlet extends HelloServlet{
         out.println("</html>");
         out.println("</body>");
         }
+    @Override
+    public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String action = request.getParameter("action");
+        if ("update".equals(action)) {
+            int id = Integer.parseInt(request.getParameter("id"));
+            String title = request.getParameter("title");
+            String company = request.getParameter("company");
+            String location = request.getParameter("location");
+            String skills = request.getParameter("skills");
+            String description = request.getParameter("description");
+            String experience = request.getParameter("experience");
+            String salary = request.getParameter("salary");
+            String applyUrl = request.getParameter("applyUrl");
+
+            Job job = new Job(
+                    id,
+                    title,
+                    company,
+                    location,
+                    description,
+                    skills,
+                    experience,
+                    salary,
+                    applyUrl
+            );
+            JobService jobService = new JobService();
+            boolean result = false;
+            try{
+                result = jobService.updateJob(job);
+            }catch(Exception e){
+                e.printStackTrace();
+            }
+            PrintWriter out = response.getWriter();
+            if (result) {
+                out.println("Job updated successfully!");
+            } else {
+                out.println("Failed to update job.");
+            }
+            return;
+        }
+        if ("delete".equals(action)) {
+            String idParam = request.getParameter("id");
+            if (idParam == null || idParam.isBlank()) {
+                response.getWriter().println("Job ID is missing.");
+                return;
+            }
+            int id = Integer.parseInt(idParam);
+            JobService jobService = new JobService();
+            boolean result = false;
+            try{
+                result = jobService.deleteJob(id);
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+            PrintWriter out = response.getWriter();
+            if (result) {
+                out.println("Job deleted successfully!");
+            } else {
+                out.println("Job not found or could not be deleted.");
+            }
+            return;
+        }
+        if("add".equals(action)) {
+            String title = request.getParameter("title");
+            String company = request.getParameter("company");
+            String location = request.getParameter("location");
+            String skills = request.getParameter("skills");
+            String description = request.getParameter("description");
+            String experience = request.getParameter("experience");
+            String salary = request.getParameter("salary");
+            String apply_url = request.getParameter("apply_url");
+
+            Job job = new Job(0, title, company, location, skills, description, experience, salary, apply_url);
+            JobService jobsService = new JobService();
+
+            boolean result = jobsService.addJob(job);
+            PrintWriter out = response.getWriter();
+            if (result) {
+                out.println("Job added successfully");
+            } else {
+                out.println("Failed to add job");
+            }
+            return;
+        }
+    }
 }

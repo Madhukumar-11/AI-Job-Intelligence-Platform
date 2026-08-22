@@ -1,6 +1,5 @@
 package com.madhu.test;
 
-import com.madhu.model.Job;
 import com.madhu.servlet.JobDAO;
 
 import java.sql.SQLException;

@@ -1,4 +1,5 @@
 package com.madhu.servlet;
+
 import com.madhu.model.Job;
 
 import java.sql.*;
@@ -85,7 +86,6 @@ public class JobDAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
-
         return job;
     }
     public List<Job> searchJobs(String keyword){
