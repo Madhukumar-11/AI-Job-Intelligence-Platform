@@ -73,16 +73,12 @@ public class JobDAO {
                         resultSet.getString("salary"),
                         resultSet.getString("apply_url")
                 );
-
             } else {
-
                 System.out.println("No job found for ID: " + id);
             }
-
             resultSet.close();
             statement.close();
             connection.close();
-
         } catch (Exception e) {
             e.printStackTrace();
         }

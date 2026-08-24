@@ -2,15 +2,15 @@ package com.madhu.servlet;
 
 import com.madhu.Service.JobService;
 import com.madhu.model.Job;
+import com.madhu.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
-
 import static java.lang.System.out;
 
 @WebServlet("/jobs")
@@ -141,7 +141,45 @@ public class JobServlet extends HelloServlet{
         }
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        PrintWriter out = response.getWriter();
+        HttpSession session = request.getSession(false);
+        if(session==null){
+            out.println("Access Denied. Please login");
+            return;
+        }
+        User user = (User) session.getAttribute("user");
+        if(user==null){
+            out.println("Access Denied. Please login");
+            return;
+        }
+        if(!"ADMIN".equals(user.getRole())){
+            out.println("Access Denied. Please login");
+            return;
+        }
         String action = request.getParameter("action");
+//        out.println("Action received: " + action);
+        if("add".equals(action)) {
+            String title = request.getParameter("title");
+            String company = request.getParameter("company");
+            String location = request.getParameter("location");
+            String skills = request.getParameter("skills");
+            String description = request.getParameter("description");
+            String experience = request.getParameter("experience");
+            String salary = request.getParameter("salary");
+            String apply_url = request.getParameter("applyUrl");
+
+            Job job = new Job(title, company, location, skills, description, experience, salary, apply_url);
+            JobService jobsService = new JobService();
+
+            boolean result = jobsService.addJob(job);
+//            PrintWriter out = response.getWriter();
+            if (result) {
+                out.println("Job added successfully");
+            } else {
+                out.println("Failed to add job");
+            }
+            return;
+        }
         if ("update".equals(action)) {
             int id = Integer.parseInt(request.getParameter("id"));
             String title = request.getParameter("title");
@@ -152,7 +190,6 @@ public class JobServlet extends HelloServlet{
             String experience = request.getParameter("experience");
             String salary = request.getParameter("salary");
             String applyUrl = request.getParameter("applyUrl");
-
             Job job = new Job(
                     id,
                     title,
@@ -171,7 +208,7 @@ public class JobServlet extends HelloServlet{
             }catch(Exception e){
                 e.printStackTrace();
             }
-            PrintWriter out = response.getWriter();
+//            PrintWriter out = response.getWriter();
             if (result) {
                 out.println("Job updated successfully!");
             } else {
@@ -193,7 +230,7 @@ public class JobServlet extends HelloServlet{
             }catch (Exception e){
                 e.printStackTrace();
             }
-            PrintWriter out = response.getWriter();
+//            PrintWriter out = response.getWriter();
             if (result) {
                 out.println("Job deleted successfully!");
             } else {
@@ -201,27 +238,5 @@ public class JobServlet extends HelloServlet{
             }
             return;
         }
-        if("add".equals(action)) {
-            String title = request.getParameter("title");
-            String company = request.getParameter("company");
-            String location = request.getParameter("location");
-            String skills = request.getParameter("skills");
-            String description = request.getParameter("description");
-            String experience = request.getParameter("experience");
-            String salary = request.getParameter("salary");
-            String apply_url = request.getParameter("apply_url");
-
-            Job job = new Job(0, title, company, location, skills, description, experience, salary, apply_url);
-            JobService jobsService = new JobService();
-
-            boolean result = jobsService.addJob(job);
-            PrintWriter out = response.getWriter();
-            if (result) {
-                out.println("Job added successfully");
-            } else {
-                out.println("Failed to add job");
-            }
-            return;
         }
     }
-}
